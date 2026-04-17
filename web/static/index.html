@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPX6B Configurator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>KeyPad++ KPX6B</h1>
+        <div id="toolbar">
+            <span id="status" class="disconnected">Disconnected</span>
+            <button onclick="reconnect()">Reconnect</button>
+            <button onclick="downloadFromDevice()">Download from Device</button>
+            <button onclick="uploadToDevice()">Upload to Device</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="device-view">
+            <div id="screen-area">SCREEN</div>
+            <div id="keypad-layout">
+                <div id="keys-grid">
+                    <div class="key" data-index="0">Key 0</div>
+                    <div class="key" data-index="1">Key 1</div>
+                    <div class="key" data-index="2">Key 2</div>
+                    <div class="key" data-index="3">Key 3</div>
+                    <div class="key" data-index="4">Key 4</div>
+                    <div class="key" data-index="5">Key 5</div>
+                    <div class="key" data-index="6">Key 6</div>
+                    <div class="key" data-index="7">Key 7</div>
+                    <div class="key" data-index="8">Key 8</div>
+                    <div class="key" data-index="9">Key 9</div>
+                    <div class="key" data-index="10">Key 10</div>
+                    <div class="key fn-key" data-index="11">Fn</div>
+                </div>
+                <div id="knobs-area">
+                    <div class="knob small" data-knob="0" title="Encoder 0">E0</div>
+                    <div class="knob small" data-knob="1" title="Encoder 1">E1</div>
+                    <div class="knob big" data-knob="2" title="Encoder 2">E2</div>
+                    <div class="knob big" data-knob="3" title="Encoder 3">E3</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="editor-panel">
+            <h2 id="editor-title">Select a key to edit</h2>
+            <div id="editor-content" style="display:none;">
+                <div class="editor-section">
+                    <label>Action Type:</label>
+                    <select id="action-type">
+                        <option value="key">Keyboard Key</option>
+                        <option value="mouse">Mouse Click</option>
+                    </select>
+                </div>
+                <div class="editor-section" id="key-select-section">
+                    <label>Key:</label>
+                    <select id="key-select"></select>
+                </div>
+                <div class="editor-section">
+                    <label>Press Delay (ms):</label>
+                    <input type="number" id="press-delay" value="20" min="0" max="10000">
+                </div>
+                <div class="editor-section">
+                    <label>Release Delay (ms):</label>
+                    <input type="number" id="release-delay" value="20" min="0" max="10000">
+                </div>
+                <div class="editor-section">
+                    <label>Repeat:</label>
+                    <input type="number" id="repeat-count" value="1" min="1" max="255">
+                </div>
+                <button id="apply-btn" onclick="applyKey()">Apply</button>
+                <button id="apply-upload-btn" onclick="applyAndUpload()">Apply & Upload</button>
+                <div id="editor-status"></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="hidden"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

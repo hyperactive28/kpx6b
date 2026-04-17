@@ -1,0 +1,222 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+}
+
+header {
+    background: #16213e;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #0f3460;
+}
+
+header h1 {
+    font-size: 18px;
+    color: #e94560;
+    letter-spacing: 1px;
+}
+
+#toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#toolbar button {
+    background: #0f3460;
+    color: #e0e0e0;
+    border: 1px solid #1a4a7a;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+#toolbar button:hover { background: #1a4a7a; }
+
+#status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#status.connected { background: #1b5e20; color: #a5d6a7; }
+#status.disconnected { background: #b71c1c; color: #ef9a9a; }
+
+main {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Device View - L-shaped keypad layout */
+#device-view {
+    flex-shrink: 0;
+    width: 480px;
+}
+
+#screen-area {
+    background: #0d1117;
+    border: 2px solid #333;
+    border-radius: 6px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 12px;
+    width: 200px;
+}
+
+#keypad-layout {
+    display: flex;
+    gap: 16px;
+}
+
+#keys-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 320px;
+}
+
+.key {
+    background: #2a2a40;
+    border: 2px solid #444;
+    border-radius: 8px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    transition: all 0.15s;
+    user-select: none;
+}
+
+.key:hover {
+    border-color: #e94560;
+    background: #333355;
+}
+
+.key.selected {
+    border-color: #e94560;
+    background: #3a2040;
+    box-shadow: 0 0 12px rgba(233, 69, 96, 0.3);
+}
+
+.key.fn-key {
+    background: #4a1a1a;
+    border-color: #e94560;
+}
+
+#knobs-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+
+.knob {
+    border-radius: 50%;
+    background: #2a2a40;
+    border: 2px solid #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+    color: #888;
+    transition: all 0.15s;
+}
+
+.knob.small { width: 48px; height: 48px; }
+.knob.big { width: 72px; height: 72px; font-size: 13px; }
+.knob:hover { border-color: #e94560; }
+
+/* Editor Panel */
+#editor-panel {
+    flex: 1;
+    background: #16213e;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #0f3460;
+}
+
+#editor-panel h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    color: #e94560;
+}
+
+.editor-section {
+    margin-bottom: 14px;
+}
+
+.editor-section label {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+.editor-section select,
+.editor-section input {
+    width: 100%;
+    padding: 8px;
+    background: #1a1a2e;
+    border: 1px solid #333;
+    border-radius: 4px;
+    color: #e0e0e0;
+    font-size: 14px;
+}
+
+#apply-btn, #apply-upload-btn {
+    background: #e94560;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-right: 8px;
+    margin-top: 8px;
+}
+
+#apply-btn:hover { background: #c73850; }
+#apply-upload-btn { background: #1b5e20; }
+#apply-upload-btn:hover { background: #2e7d32; }
+
+#editor-status {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #888;
+}
+
+/* Toast notification */
+#toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    z-index: 1000;
+    transition: opacity 0.3s;
+}
+
+#toast.hidden { opacity: 0; pointer-events: none; }
+#toast.success { background: #1b5e20; color: #a5d6a7; opacity: 1; }
+#toast.error { background: #b71c1c; color: #ef9a9a; opacity: 1; }
