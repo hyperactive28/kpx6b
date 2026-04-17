@@ -4,80 +4,353 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KPX6B Configurator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <header>
-        <h1>KeyPad++ KPX6B</h1>
-        <div id="toolbar">
-            <span id="status" class="disconnected">Disconnected</span>
-            <button onclick="reconnect()">Reconnect</button>
-            <button onclick="downloadFromDevice()">Download from Device</button>
-            <button onclick="uploadToDevice()">Upload to Device</button>
+    <!-- Toolbar -->
+    <header id="toolbar">
+        <div class="toolbar-left">
+            <div class="logo">
+                <span class="logo-icon">⌨</span>
+                <span class="logo-text">KPX6B</span>
+                <span class="logo-sub">CONFIGURATOR</span>
+            </div>
+            <div class="layer-selector">
+                <label>LAYER</label>
+                <div class="layer-tabs">
+                    <button class="layer-tab active" data-layer="0">0</button>
+                    <button class="layer-tab" data-layer="1">1</button>
+                    <button class="layer-tab" data-layer="2">2</button>
+                    <button class="layer-tab" data-layer="3">3</button>
+                </div>
+            </div>
+        </div>
+        <div class="toolbar-right">
+            <div id="connection-status" class="status-indicator disconnected">
+                <span class="status-dot"></span>
+                <span class="status-text">DISCONNECTED</span>
+            </div>
+            <div class="toolbar-actions">
+                <button class="btn btn-outline" onclick="reconnectDevice()" title="Reconnect to device">
+                    <span class="btn-icon">⟳</span> Connect
+                </button>
+                <button class="btn btn-outline" onclick="downloadFromDevice()" title="Read config from device">
+                    <span class="btn-icon">↓</span> Read
+                </button>
+                <button class="btn btn-primary" onclick="uploadToDevice()" title="Write config to device">
+                    <span class="btn-icon">↑</span> Flash
+                </button>
+                <button class="btn btn-accent" onclick="openRGBModal()" title="RGB LED settings">
+                    <span class="btn-icon">◉</span> RGB
+                </button>
+            </div>
         </div>
     </header>
 
     <main>
-        <div id="device-view">
-            <div id="screen-area">SCREEN</div>
-            <div id="keypad-layout">
-                <div id="keys-grid">
-                    <div class="key" data-index="0">Key 0</div>
-                    <div class="key" data-index="1">Key 1</div>
-                    <div class="key" data-index="2">Key 2</div>
-                    <div class="key" data-index="3">Key 3</div>
-                    <div class="key" data-index="4">Key 4</div>
-                    <div class="key" data-index="5">Key 5</div>
-                    <div class="key" data-index="6">Key 6</div>
-                    <div class="key" data-index="7">Key 7</div>
-                    <div class="key" data-index="8">Key 8</div>
-                    <div class="key" data-index="9">Key 9</div>
-                    <div class="key" data-index="10">Key 10</div>
-                    <div class="key fn-key" data-index="11">Fn</div>
-                </div>
-                <div id="knobs-area">
-                    <div class="knob small" data-knob="0" title="Encoder 0">E0</div>
-                    <div class="knob small" data-knob="1" title="Encoder 1">E1</div>
-                    <div class="knob big" data-knob="2" title="Encoder 2">E2</div>
-                    <div class="knob big" data-knob="3" title="Encoder 3">E3</div>
-                </div>
+        <!-- Left: Device Visualization -->
+        <section id="device-panel">
+            <div class="panel-header">
+                <span class="panel-label">DEVICE VIEW</span>
+                <span class="panel-detail" id="device-info">No device</span>
             </div>
-        </div>
 
-        <div id="editor-panel">
-            <h2 id="editor-title">Select a key to edit</h2>
-            <div id="editor-content" style="display:none;">
-                <div class="editor-section">
-                    <label>Action Type:</label>
-                    <select id="action-type">
-                        <option value="key">Keyboard Key</option>
-                        <option value="mouse">Mouse Click</option>
-                    </select>
+            <div id="device-body">
+                <!-- OLED Screen preview -->
+                <div id="oled-screen">
+                    <div class="oled-bezel">
+                        <div class="oled-display">
+                            <span class="oled-label">SCREEN</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="editor-section" id="key-select-section">
-                    <label>Key:</label>
-                    <select id="key-select"></select>
+
+                <!-- L-shaped layout: keys on left, knobs on right -->
+                <div id="hardware-layout">
+                    <div id="keys-grid">
+                        <button class="hw-key" data-index="0" oncontextmenu="showKeyMenu(event, 0)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K0</span>
+                        </button>
+                        <button class="hw-key" data-index="1" oncontextmenu="showKeyMenu(event, 1)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K1</span>
+                        </button>
+                        <button class="hw-key" data-index="2" oncontextmenu="showKeyMenu(event, 2)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K2</span>
+                        </button>
+                        <button class="hw-key" data-index="3" oncontextmenu="showKeyMenu(event, 3)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K3</span>
+                        </button>
+                        <button class="hw-key" data-index="4" oncontextmenu="showKeyMenu(event, 4)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K4</span>
+                        </button>
+                        <button class="hw-key" data-index="5" oncontextmenu="showKeyMenu(event, 5)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K5</span>
+                        </button>
+                        <button class="hw-key" data-index="6" oncontextmenu="showKeyMenu(event, 6)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K6</span>
+                        </button>
+                        <button class="hw-key" data-index="7" oncontextmenu="showKeyMenu(event, 7)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K7</span>
+                        </button>
+                        <button class="hw-key" data-index="8" oncontextmenu="showKeyMenu(event, 8)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K8</span>
+                        </button>
+                        <button class="hw-key" data-index="9" oncontextmenu="showKeyMenu(event, 9)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K9</span>
+                        </button>
+                        <button class="hw-key" data-index="10" oncontextmenu="showKeyMenu(event, 10)">
+                            <span class="key-label">—</span>
+                            <span class="key-id">K10</span>
+                        </button>
+                        <button class="hw-key fn-key" data-index="11" oncontextmenu="showKeyMenu(event, 11)">
+                            <span class="key-label">Fn</span>
+                            <span class="key-id">K11</span>
+                        </button>
+                    </div>
+
+                    <div id="encoders-column">
+                        <div class="encoder-pair">
+                            <button class="hw-encoder small" data-encoder="0" oncontextmenu="showEncoderMenu(event, 0)" title="Encoder 0 (Small)">
+                                <span class="enc-ring"></span>
+                                <span class="enc-label">E0</span>
+                            </button>
+                            <button class="hw-encoder small" data-encoder="1" oncontextmenu="showEncoderMenu(event, 1)" title="Encoder 1 (Small)">
+                                <span class="enc-ring"></span>
+                                <span class="enc-label">E1</span>
+                            </button>
+                        </div>
+                        <div class="encoder-pair">
+                            <button class="hw-encoder big" data-encoder="2" oncontextmenu="showEncoderMenu(event, 2)" title="Encoder 2 (Big)">
+                                <span class="enc-ring"></span>
+                                <span class="enc-knurl"></span>
+                                <span class="enc-label">E2</span>
+                            </button>
+                            <button class="hw-encoder big" data-encoder="3" oncontextmenu="showEncoderMenu(event, 3)" title="Encoder 3 (Big)">
+                                <span class="enc-ring"></span>
+                                <span class="enc-knurl"></span>
+                                <span class="enc-label">E3</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="editor-section">
-                    <label>Press Delay (ms):</label>
-                    <input type="number" id="press-delay" value="20" min="0" max="10000">
-                </div>
-                <div class="editor-section">
-                    <label>Release Delay (ms):</label>
-                    <input type="number" id="release-delay" value="20" min="0" max="10000">
-                </div>
-                <div class="editor-section">
-                    <label>Repeat:</label>
-                    <input type="number" id="repeat-count" value="1" min="1" max="255">
-                </div>
-                <button id="apply-btn" onclick="applyKey()">Apply</button>
-                <button id="apply-upload-btn" onclick="applyAndUpload()">Apply & Upload</button>
-                <div id="editor-status"></div>
             </div>
-        </div>
+        </section>
+
+        <!-- Right: Editor Panel -->
+        <section id="editor-panel">
+            <div class="panel-header">
+                <span class="panel-label">SCRIPT EDITOR</span>
+                <span class="panel-detail" id="editor-target">No selection</span>
+            </div>
+
+            <div id="editor-body">
+                <!-- Nothing selected state -->
+                <div id="editor-empty">
+                    <div class="empty-icon">⎇</div>
+                    <p>Click a key or encoder to edit its configuration</p>
+                    <p class="hint">Right-click for quick actions</p>
+                </div>
+
+                <!-- Editor content (hidden until selection) -->
+                <div id="editor-content" class="hidden">
+                    <!-- Event selector for encoders -->
+                    <div id="event-selector" class="editor-row hidden">
+                        <label>Event</label>
+                        <div class="event-tabs">
+                            <button class="event-tab active" data-event="press">Press</button>
+                            <button class="event-tab" data-event="release">Release</button>
+                            <button class="event-tab" data-event="cw">CW ↻</button>
+                            <button class="event-tab" data-event="ccw">CCW ↺</button>
+                        </div>
+                    </div>
+
+                    <!-- Current script instructions -->
+                    <div class="editor-section">
+                        <div class="section-header">
+                            <span>Instructions</span>
+                            <span class="instruction-count" id="instr-count">0</span>
+                        </div>
+                        <div id="instruction-list" class="instruction-list">
+                            <div class="instruction-empty">No instructions configured</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick assign -->
+                    <div class="editor-section">
+                        <div class="section-header"><span>Quick Assign</span></div>
+                        <div class="quick-assign">
+                            <div class="assign-row">
+                                <select id="assign-key" class="input-field"></select>
+                                <button class="btn btn-sm btn-primary" onclick="quickAssignKey()">Set Key</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instruction palette -->
+                    <div class="editor-section">
+                        <div class="section-header"><span>Add Instruction</span></div>
+                        <div id="instruction-palette" class="palette-grid">
+                            <button class="palette-btn" data-action="keyclick" title="Key Click">
+                                <span class="pal-icon">⌨</span>
+                                <span class="pal-label">Key Click</span>
+                            </button>
+                            <button class="palette-btn" data-action="combo" title="Combo Key (Ctrl+C)">
+                                <span class="pal-icon">⇧</span>
+                                <span class="pal-label">Combo</span>
+                            </button>
+                            <button class="palette-btn" data-action="mouse" title="Mouse Click">
+                                <span class="pal-icon">🖱</span>
+                                <span class="pal-label">Mouse</span>
+                            </button>
+                            <button class="palette-btn" data-action="delay" title="Delay (ms)">
+                                <span class="pal-icon">⏱</span>
+                                <span class="pal-label">Delay</span>
+                            </button>
+                            <button class="palette-btn" data-action="media" title="Media Key">
+                                <span class="pal-icon">♫</span>
+                                <span class="pal-label">Media</span>
+                            </button>
+                            <button class="palette-btn" data-action="layer" title="Layer Switch">
+                                <span class="pal-icon">▦</span>
+                                <span class="pal-label">Layer</span>
+                            </button>
+                            <button class="palette-btn" data-action="midi" title="MIDI Control">
+                                <span class="pal-icon">♪</span>
+                                <span class="pal-label">MIDI</span>
+                            </button>
+                            <button class="palette-btn" data-action="text" title="Text Input">
+                                <span class="pal-icon">Aa</span>
+                                <span class="pal-label">Text</span>
+                            </button>
+                            <button class="palette-btn" data-action="mousemove" title="Mouse Move">
+                                <span class="pal-icon">✥</span>
+                                <span class="pal-label">Move</span>
+                            </button>
+                            <button class="palette-btn" data-action="rgb" title="RGB Color">
+                                <span class="pal-icon">◉</span>
+                                <span class="pal-label">RGB</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Execution mode -->
+                    <div class="editor-section">
+                        <div class="section-header"><span>Execution</span></div>
+                        <div class="exec-controls">
+                            <label class="radio-label">
+                                <input type="radio" name="exec-mode" value="single" checked> Single
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="exec-mode" value="loop"> Loop
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="exec-mode" value="ntimes"> N×
+                                <input type="number" id="exec-n" class="input-sm" value="1" min="1" max="255">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Apply -->
+                    <div class="editor-actions">
+                        <button class="btn btn-full btn-primary" onclick="applyAndUpload()">
+                            <span class="btn-icon">↑</span> Apply & Flash to Device
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <div id="toast" class="hidden"></div>
+    <!-- Context Menus -->
+    <div id="context-menu" class="context-menu hidden">
+        <div class="ctx-header" id="ctx-title">Key 0</div>
+        <button class="ctx-item" data-action="clear">✕ Clear</button>
+        <button class="ctx-item" data-action="single">⌨ Set as Single Key</button>
+        <button class="ctx-item" data-action="combo">⇧ Set as Combo Key</button>
+        <button class="ctx-item" data-action="layerswitch">▦ Set as Layer Switch</button>
+        <button class="ctx-item" data-action="stop">■ Set as Stop Key</button>
+    </div>
+
+    <div id="encoder-context-menu" class="context-menu hidden">
+        <div class="ctx-header" id="enc-ctx-title">Encoder 0</div>
+        <button class="ctx-item" data-action="clear">✕ Clear</button>
+        <button class="ctx-item" data-action="volume">🔊 Volume Control</button>
+        <button class="ctx-item" data-action="scroll">🖱 Mouse Scroll</button>
+        <button class="ctx-item" data-action="layerswitch">▦ Layer Switch</button>
+        <button class="ctx-item" data-action="dial">◎ SurfaceDial</button>
+        <button class="ctx-item" data-action="midi">♪ MIDI Controller</button>
+    </div>
+
+    <!-- Keyboard Picker Modal -->
+    <div id="keyboard-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeModal('keyboard-modal')"></div>
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3>Select Key</h3>
+                <button class="modal-close" onclick="closeModal('keyboard-modal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="keyboard-layout" class="keyboard-layout">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RGB Settings Modal -->
+    <div id="rgb-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeModal('rgb-modal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>RGB LED Settings</h3>
+                <button class="modal-close" onclick="closeModal('rgb-modal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="rgb-layer-tabs">
+                    <button class="rgb-tab active" data-layer="0">Layer 0</button>
+                    <button class="rgb-tab" data-layer="1">Layer 1</button>
+                    <button class="rgb-tab" data-layer="2">Layer 2</button>
+                    <button class="rgb-tab" data-layer="3">Layer 3</button>
+                </div>
+                <div class="rgb-grid">
+                    <!-- 12 key color swatches -->
+                </div>
+                <div class="rgb-controls">
+                    <div class="rgb-row">
+                        <label>Color</label>
+                        <input type="color" id="rgb-picker" value="#ff0000">
+                    </div>
+                    <div class="rgb-row">
+                        <label>Effect</label>
+                        <select id="rgb-effect" class="input-field">
+                            <option value="0">Off</option>
+                            <option value="1">Static</option>
+                            <option value="2">Breathing</option>
+                            <option value="3">Waves</option>
+                            <option value="4">Radar</option>
+                            <option value="5">Water Ripple</option>
+                            <option value="6">Rain</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-container"></div>
 
     <script src="/static/app.js"></script>
 </body>
